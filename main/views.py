@@ -4,6 +4,8 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 from django.http import HttpResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
+from rest_framework.permissions import IsAuthenticated
+
 # Create your views here.
 from main.models import App, Category, Review, ShoppingCart
 from django.db.models import Q, Avg, Count
@@ -31,11 +33,11 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.forms import modelformset_factory
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from .serializers import ReviewSerializer
+from .serializers import ReviewSerializer, ShoppingCartSerializer
 
 
 @require_GET
@@ -530,5 +532,16 @@ def api_app_reviews(request, app_id):
     return paginator.get_paginated_response(serializer.data)
 
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_shopping_cart(request):
+    added_cart=ShoppingCart.objects.filter(user=request.user).select_related('app').order_by('-add_time')
+    total=added_cart.aggregate(total=Sum('price_when_added'))['total'] or 0
+    serializer = ShoppingCartSerializer(added_cart, many=True)
 
-
+    return Response(
+        {
+            'total': total,
+            'added_cart': serializer.data
+        }
+    )
