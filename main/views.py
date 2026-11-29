@@ -30,6 +30,13 @@ from django.contrib.auth.views import (
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.forms import modelformset_factory
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+
+from .serializers import ReviewSerializer
+
 
 @require_GET
 def hw(request):
@@ -495,3 +502,33 @@ class DevView(View):
             'developer': developer,
             'apps': apps,
         })
+
+@api_view(['GET', 'POST'])
+def api_app_reviews(request, app_id):
+    app = get_object_or_404(App, id=app_id)
+
+    if request.method == 'POST':
+        if app.author ==request.user:
+            return Response(
+                {'detail': 'Вы не можете написать отзыв о своем приложении'},
+                status=status.HTTP_403_FORBIDDEN
+
+            )
+
+        serializer = ReviewSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save( app=app, username=request.user.username)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    reviews = Review.objects.filter(app=app).order_by('-created_at')
+    paginator = PageNumberPagination()
+    page = paginator.paginate_queryset(reviews, request)
+    serializer = ReviewSerializer(page, many=True)
+    return paginator.get_paginated_response(serializer.data)
+
+
+
+

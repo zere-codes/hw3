@@ -57,5 +57,6 @@ urlpatterns=[
     path('shopping_cart/', views.shopping_cart, name='shopping_cart'),
     path('devs/', DevsView.as_view(), name='devs'),
     path('devs/<str:username>/', DevView.as_view(), name='dev'),
+    path('api/apps/<int:app_id>/reviews/', views.api_app_reviews, name='api_app_reviews'),
 ]
 
