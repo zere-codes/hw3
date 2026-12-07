@@ -15,32 +15,7 @@
     <ul>
     {% for app in apps %}
         <li>
-            <strong><a href="{{app.get_absolute_url}}">{{app.name}}</a></strong> — {{ app.category }}<br>
-
-            {%if app.icon%}
-                <p><img src="{{app.icon.url}}" alt="{{app.name}}" class ='small-icon'></p>
-            {%else%}
-                <p>нет пока </p>
-            {%endif%}
-            {{ app.description|truncatechars:60 }}<br>
-            <br>
-            Размер - {{app.weight_unit}}
-            <br>
-            Автор - {{app.author_text}}
-            <br>
-             {{app.price_text}}
-            <br>
-            добавлено {{ app.created_at|date:"d.m.Y" }}
-            <br>
-            {% if app.count_rating %}
-            Средняя оценка - {{app.average_rating|stars}} {{app.average_rating}}<br>
-             {{app.count_rating|reviews_count}}
-            {% else %}
-            оценок нет
-            {% endif %}
-
-
-
+            {% include 'main/_app_card.html' %}
         </li>
 
 

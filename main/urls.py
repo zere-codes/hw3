@@ -2,6 +2,9 @@ from django.contrib import admin
 from django.urls import path, include, URLPattern
 from . import views
 from .views import DevsView, DevView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from . import views
 
 app_name = 'main'
 
@@ -59,5 +62,26 @@ urlpatterns=[
     path('devs/<str:username>/', DevView.as_view(), name='dev'),
     path('api/apps/<int:app_id>/reviews/', views.api_app_reviews, name='api_app_reviews'),
     path('api/shopping_cart/', views.api_shopping_cart, name='api_shopping_cart'),
+    path('api/token/', TokenObtainPairView.as_view(), name='token'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+
 ]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

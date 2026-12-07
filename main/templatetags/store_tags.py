@@ -1,3 +1,6 @@
+from django.utils import timezone
+
+from datetime import timedelta
 from django import template
 
 from main.models import App
@@ -42,6 +45,14 @@ def category_count(value):
     else:
         text = num + ' ' + 'категорий'
     return text
+
+
+@register.simple_tag
+def is_new(app):
+    if app.created_at >= timezone.now() - timedelta(days=7):
+        return True
+    else:
+        return False
 
 
 

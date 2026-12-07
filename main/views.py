@@ -545,3 +545,5 @@ def api_shopping_cart(request):
             'added_cart': serializer.data
         }
     )
+
+

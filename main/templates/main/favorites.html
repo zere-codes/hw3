@@ -8,9 +8,9 @@
 <ul>
  {% for app in apps %}
         <li>
-            <a href="{{app.get_absolute_url}}">{{ app.name }}</a>
-
-            автор: {{app.author_text}}
+            <li>
+            {% include 'main/_app_card.html' %}
+            </li>
         </li>
   {% empty %}
     <li>В избранном пока пусто. Откройте карточку приложения и нажмите «В избранное».</li>
